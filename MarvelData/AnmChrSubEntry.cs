@@ -565,7 +565,7 @@ namespace MarvelData
             {
                 if (subsubEntry.Length == 24)
                 {
-                    string commandName = "0_07 GotoCmd ";
+                    string commandName = "0_07 Skip Commands ";
                     byte[] V1 = new byte[4];
                     Array.Copy(subsubEntry, subsubEntry.Length - 12, V1, 0, 4);
                     string S1 = BitConverter.ToInt32(V1, 0).ToString("D"); //Remember to add this code later to visually show the commands added to the If statement
@@ -578,7 +578,7 @@ namespace MarvelData
             {
                 if (subsubEntry.Length == 40)
                 {
-                    string commandName = "0_08 GotoCmd If ";
+                    string commandName = "0_08 Skip ";
                     byte[] V1 = new byte[4];
                     byte[] V2 = new byte[4];
                     byte[] V3 = new byte[4];
@@ -592,7 +592,7 @@ namespace MarvelData
                     string S3 = BitConverter.ToInt32(V3, 0).ToString("D"); //Remember to add this code later to visually show the commands added to the If statement
 
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + condition + " " + S1 + " (" + S3 + " Commands)";
+                    return newName + commandName + S3 + " Commands If " + condition + " " + S1;
                 }
                 else
                 {
@@ -737,33 +737,76 @@ namespace MarvelData
                     return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
                 }
             }
+            else if (cmdName.Contains("1_29") || cmdName.Contains("1_2A") || cmdName.Contains("1_2B") 
+                || cmdName.Contains("1_2C") || cmdName.Contains("1_2D") || cmdName.Contains("1_2E"))  //CharacterFlags
+            {
+                string commandName = "";
+                if (cmdName.Contains("1_29 "))
+                {
+                    commandName = "1_29 Restriction Flags (Set to: ";
+                }
+                else if (cmdName.Contains("1_2A "))
+                {
+                    commandName = "1_2A Restriction Flags (Enable: ";
+                }
+                else if (cmdName.Contains("1_2B "))
+                {
+                    commandName = "1_2B Restriction Flags (Disable: ";
+                }
+                else if (cmdName.Contains("1_2C "))
+                {
+                    commandName = "1_2C Restriction Flags (Toggle: ";
+                }
+                else if (cmdName.Contains("1_2D "))
+                {
+                    commandName = "1_2D Restriction Flags (Check Equal To: ";
+                }
+                else if (cmdName.Contains("1_2E "))
+                {
+                    commandName = "1_2E Restriction Flags (Check Not Equal To: ";
+                }
+                if (subsubEntry.Length == 24)
+                {
+                    byte[] last4Bytes = new byte[4];
+                    Array.Copy(subsubEntry, subsubEntry.Length - 4, last4Bytes, 0, 4);
+                    AnmFlagsA flags = (AnmFlagsA)BitConverter.ToUInt32(last4Bytes, 0);
+                    string flagNames = flags.ToString("F");
 
-            else if (cmdName.Contains("1_2F") || cmdName.Contains("1_30") || cmdName.Contains("1_31") || cmdName.Contains("1_32") || cmdName.Contains("1_33") || cmdName.Contains("1_34"))  //AirGroundState
+                    if (IsDebug) { newName = "Debug "; }
+                    return newName + commandName + flagNames + ")";
+                }
+                else
+                {
+                    return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
+                }
+            }
+            else if (cmdName.Contains("1_2F") || cmdName.Contains("1_30") || cmdName.Contains("1_31") ||
+                cmdName.Contains("1_32") || cmdName.Contains("1_33") || cmdName.Contains("1_34"))  //AirGroundState
             {
                 string commandName = "";
                 if (cmdName.Contains("1_2F "))
                 {
-                    commandName = "1_2F Enable Air/Ground State";
+                    commandName = "1_2F Action Type Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_30 "))
                 {
-                    commandName = "1_30 Enable Air/Ground State";
+                    commandName = "1_30 Action Type Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_31 "))
                 {
-                    commandName = "1_31 Disable Air/Ground State";
+                    commandName = "1_31 Action Type Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_32 "))
                 {
-                    commandName = "1_32 Disable Air/Ground State";
+                    commandName = "1_32 Action Type Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_33 "))
                 {
-                    commandName = "1_33 Check Air/Ground State";
+                    commandName = "1_33 Action Type Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_34 "))
                 {
-                    commandName = "1_34 Check Air/Ground State";
+                    commandName = "1_34 Action Type Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -773,39 +816,40 @@ namespace MarvelData
                     string flagNames = flags.ToString("F");
 
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
                     return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
                 }
             }
-            else if (cmdName.Contains("1_35") || cmdName.Contains("1_36") || cmdName.Contains("1_37") || cmdName.Contains("1_38") || cmdName.Contains("1_39") || cmdName.Contains("1_3A"))
+            else if (cmdName.Contains("1_35") || cmdName.Contains("1_36") || cmdName.Contains("1_37") || 
+                cmdName.Contains("1_38") || cmdName.Contains("1_39") || cmdName.Contains("1_3A"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_35 "))
                 {
-                    commandName = "1_35 Start Modifier";
+                    commandName = "1_35 Progress Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_36 "))
                 {
-                    commandName = "1_36 Start Modifier";
+                    commandName = "1_36 Progress Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_37 "))
                 {
-                    commandName = "1_37 End Modifier";
+                    commandName = "1_2B Progress Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_38 "))
                 {
-                    commandName = "1_38 End Modifier";
+                    commandName = "1_2C Progress Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_39 "))
                 {
-                    commandName = "1_39 Check Enabled Modifier";
+                    commandName = "1_2D Progress Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_3A "))
                 {
-                    commandName = "1_3A Check Disabled Modifier";
+                    commandName = "1_2E Progress Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -814,7 +858,7 @@ namespace MarvelData
                     AnmFlagsB flags = (AnmFlagsB)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
@@ -822,32 +866,33 @@ namespace MarvelData
                 }
             }
             //FlagsA
-            else if (cmdName.Contains("1_3B") || cmdName.Contains("1_3C") || cmdName.Contains("1_3D") || cmdName.Contains("1_3E") || cmdName.Contains("1_3F") || cmdName.Contains("1_40"))
+            else if (cmdName.Contains("1_3B") || cmdName.Contains("1_3C") || cmdName.Contains("1_3D") || 
+                cmdName.Contains("1_3E") || cmdName.Contains("1_3F") || cmdName.Contains("1_40"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_3B "))
                 {
-                    commandName = "1_3B Start State";
+                    commandName = "1_3B Invvul/Lock Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_3C "))
                 {
-                    commandName = "1_3C Start State";
+                    commandName = "1_3C Invvul/Lock Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_3D "))
                 {
-                    commandName = "1_3D End State";
+                    commandName = "1_3D Invvul/Lock Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_3E "))
                 {
-                    commandName = "1_3E End State";
+                    commandName = "1_3E Invvul/Lock Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_3F "))
                 {
-                    commandName = "1_3F Check Enabled State";
+                    commandName = "1_3F Invvul/Lock Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_40 "))
                 {
-                    commandName = "1_40 Check Disabled State";
+                    commandName = "1_40 Invvul/Lock Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -856,39 +901,40 @@ namespace MarvelData
                     AnmFlagsC flags = (AnmFlagsC)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
                     return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
                 }
             }
-            else if (cmdName.Contains("1_41") || cmdName.Contains("1_42") || cmdName.Contains("1_43") || cmdName.Contains("1_44") || cmdName.Contains("1_45") || cmdName.Contains("1_46"))
+            else if (cmdName.Contains("1_41") || cmdName.Contains("1_42") || cmdName.Contains("1_43") || 
+                cmdName.Contains("1_44") || cmdName.Contains("1_45") || cmdName.Contains("1_46"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_41 "))
                 {
-                    commandName = "1_41 Start Properties";
+                    commandName = "1_41 Restriction Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_42 "))
                 {
-                    commandName = "1_42 Start Properties";
+                    commandName = "1_42 Restriction Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_43 "))
                 {
-                    commandName = "1_43 End Properties";
+                    commandName = "1_43 Restriction Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_44 "))
                 {
-                    commandName = "1_44 End Properties";
+                    commandName = "1_44 Restriction Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_45 "))
                 {
-                    commandName = "1_45 Check Enabled Properties";
+                    commandName = "1_45 Restriction Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_46 "))
                 {
-                    commandName = "1_46 Check Disabled Properties";
+                    commandName = "1_46 Restriction Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -897,7 +943,7 @@ namespace MarvelData
                     AnmFlagsD flags = (AnmFlagsD)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
@@ -905,32 +951,33 @@ namespace MarvelData
                 }
             }
 
-            else if (cmdName.Contains("1_47") || cmdName.Contains("1_48") || cmdName.Contains("1_49") || cmdName.Contains("1_4A") || cmdName.Contains("1_4B") || cmdName.Contains("1_4C"))
+            else if (cmdName.Contains("1_47") || cmdName.Contains("1_48") || cmdName.Contains("1_49") || 
+                cmdName.Contains("1_4A") || cmdName.Contains("1_4B") || cmdName.Contains("1_4C"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_47 "))
                 {
-                    commandName = "1_47 Start State";
+                    commandName = "1_47 Damage Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_48 "))
                 {
-                    commandName = "1_48 Start State";
+                    commandName = "1_48 Damage Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_49 "))
                 {
-                    commandName = "1_49 End State";
+                    commandName = "1_49 Damage Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_4A "))
                 {
-                    commandName = "1_4A End State";
+                    commandName = "1_4A Damage Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_4B "))
                 {
-                    commandName = "1_4B Check Enabled State";
+                    commandName = "1_4B Damage Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_4C "))
                 {
-                    commandName = "1_4C Check Disabled State";
+                    commandName = "1_4C Damage Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -939,7 +986,7 @@ namespace MarvelData
                     AnmFlagsE flags = (AnmFlagsE)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
@@ -951,27 +998,27 @@ namespace MarvelData
                 string commandName = "";
                 if (cmdName.Contains("1_4D "))
                 {
-                    commandName = "1_4D Enable Properties";
+                    commandName = "1_4D Misc Flags 1 (Set to: ";
                 }
                 else if (cmdName.Contains("1_4E "))
                 {
-                    commandName = "1_4E Enable Properties";
+                    commandName = "1_4E Misc Flags 1 (Enable: ";
                 }
                 else if (cmdName.Contains("1_4F "))
                 {
-                    commandName = "1_4F Disable Properties";
+                    commandName = "1_4F Misc Flags 1 (Disable: ";
                 }
                 else if (cmdName.Contains("1_50 "))
                 {
-                    commandName = "1_50 Disable Properties";
+                    commandName = "1_50 Misc Flags 1 (Toggle: ";
                 }
                 else if (cmdName.Contains("1_51 "))
                 {
-                    commandName = "1_51 Check Enabled Properties";
+                    commandName = "1_51 Misc Flags 1 (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_52 "))
                 {
-                    commandName = "1_52 Check Disabled Properties";
+                    commandName = "1_52 Misc Flags 1 (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -980,39 +1027,40 @@ namespace MarvelData
                     AnmFlagsF flags = (AnmFlagsF)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName + flagNames + ")";
                 }
                 else
                 {
                     return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
                 }
             }
-            else if (cmdName.Contains("1_53") || cmdName.Contains("1_54") || cmdName.Contains("1_55") || cmdName.Contains("1_56") || cmdName.Contains("1_57") || cmdName.Contains("1_58"))
+            else if (cmdName.Contains("1_53") || cmdName.Contains("1_54") || cmdName.Contains("1_55") || 
+                cmdName.Contains("1_56") || cmdName.Contains("1_57") || cmdName.Contains("1_58"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_53 "))
                 {
-                    commandName = "1_53 Enable Unk Properties";
+                    commandName = "1_53 Misc Flags 2 (Set to: ";
                 }
                 else if (cmdName.Contains("1_54 "))
                 {
-                    commandName = "1_54 Enable Unk Properties";
+                    commandName = "1_54 Misc Flags 2 (Enable: ";
                 }
                 else if (cmdName.Contains("1_55 "))
                 {
-                    commandName = "1_55 Disable Unk Properties";
+                    commandName = "1_55 Misc Flags 2 (Disable: ";
                 }
                 else if (cmdName.Contains("1_56 "))
                 {
-                    commandName = "1_56 Disable Unk Properties";
+                    commandName = "1_56 Misc Flags 2 (Toggle: ";
                 }
                 else if (cmdName.Contains("1_57 "))
                 {
-                    commandName = "1_57 Check Enabled Unk Properties";
+                    commandName = "1_57 Misc Flags 2 (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_58 "))
                 {
-                    commandName = "1_58 Check Disabled Unk Properties";
+                    commandName = "1_58 Misc Flags 2 (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -1021,7 +1069,7 @@ namespace MarvelData
                     AnmFlagsG flags = (AnmFlagsG)BitConverter.ToUInt32(last4Bytes, 0);
                     string flagNames = flags.ToString("F");
                     if (IsDebug) { newName = "Debug "; }
-                    return newName + commandName + " (" + flagNames + ")";
+                    return newName + commandName  + flagNames + ")";
                 }
                 else
                 {
@@ -1029,32 +1077,33 @@ namespace MarvelData
                 }
             }
 
-            else if (cmdName.Contains("1_59") || cmdName.Contains("1_5A") || cmdName.Contains("1_5B") || cmdName.Contains("1_5C") || cmdName.Contains("1_5D") || cmdName.Contains("1_5E"))
+            else if (cmdName.Contains("1_59") || cmdName.Contains("1_5A") || cmdName.Contains("1_5B") || 
+                cmdName.Contains("1_5C") || cmdName.Contains("1_5D") || cmdName.Contains("1_5E"))
             {
                 string commandName = "";
                 if (cmdName.Contains("1_59 "))
                 {
-                    commandName = "1_59 Enable Class Properties";
+                    commandName = "1_59 Character Class Flags (Set to: ";
                 }
                 else if (cmdName.Contains("1_5A "))
                 {
-                    commandName = "1_5A Enable Class Properties";
+                    commandName = "1_5A Character Class Flags (Enable: ";
                 }
                 else if (cmdName.Contains("1_5B "))
                 {
-                    commandName = "1_5B Disable Class Properties";
+                    commandName = "1_5B Character Class Flags (Disable: ";
                 }
                 else if (cmdName.Contains("1_5C "))
                 {
-                    commandName = "1_5C Disable Class Properties";
+                    commandName = "1_5C Character Class Flags (Toggle: ";
                 }
                 else if (cmdName.Contains("1_5D "))
                 {
-                    commandName = "1_5D Check Enabled Class Properties";
+                    commandName = "1_5D Character Class Flags (Check Equal To: ";
                 }
                 else if (cmdName.Contains("1_5E "))
                 {
-                    commandName = "1_5E Check Disabled Class Properties";
+                    commandName = "1_5E Character Class Flags (Check Not Equal To: ";
                 }
                 if (subsubEntry.Length == 24)
                 {
@@ -1156,7 +1205,7 @@ namespace MarvelData
             {
                 if (subsubEntry.Length == 40)
                 {
-                    string commandName = "1_106 Char Specific ";
+                    string commandName = "1_106 Character Class Command ";
                     byte[] V1 = new byte[4];
                     byte[] V2 = new byte[4];
                     byte[] V3 = new byte[4];
@@ -1341,7 +1390,7 @@ namespace MarvelData
                     return cmdName + ", Size Error " + subsubEntry.Length.ToString("D");
                 }
             }
-            else if (cmdName.Contains("3_34 ")) //Screen Shake
+            else if (cmdName.Contains("3_34 "))
             {
                 if (subsubEntry.Length == 32)
                 {

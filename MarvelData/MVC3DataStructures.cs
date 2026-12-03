@@ -4131,7 +4131,7 @@ namespace MarvelData {
             public int unk1C;
         }
     [Flags]
-    public enum AnmFlagsA : uint //DeadCharacter 1_2A-1_2E
+    public enum AnmFlagsA : uint //DeadCharacter 1_29-1_2E
     {
         None = 0,
         Unk0x01 = 0x00000001,

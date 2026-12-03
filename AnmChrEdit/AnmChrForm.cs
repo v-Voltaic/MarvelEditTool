@@ -37,7 +37,9 @@ namespace AnmChrEdit
 
         public BindingList<string> subDataSource;
         public BindingList<string> subsubDataSource;
+        private int animBoxHoveredIndex = -1;
         private int subEntryHoveredIndex = -1;
+        private int commandsBoxHoveredIndex = -1;
         private int dataTextBoxFormat;
         private ImageForm imageForm;
         private bool isChecked;
@@ -1041,27 +1043,38 @@ namespace AnmChrEdit
         // Creates labels for the sub sub entries box
         private void OnCommandsBoxMouseMove(object sender, MouseEventArgs e)
         {
-            string strTip = "";
-
-            //Get the item
-            int nIdx = commandsBox.IndexFromPoint(e.Location);
-            if ((nIdx >= 0) && (nIdx < commandsBox.Items.Count))
-                strTip = commandsBox.Items[nIdx].ToString();
-
-            toolTip2.SetToolTip(commandsBox, strTip);
+            
+                string strTip = "";
+            if (!commandsBox.IndexFromPoint(e.Location).Equals(commandsBoxHoveredIndex))
+            {
+                //Get the item
+                int nIdx = commandsBox.IndexFromPoint(e.Location);
+            
+                if ((nIdx >= 0) && (nIdx < commandsBox.Items.Count))
+                {
+                    commandsBoxHoveredIndex = nIdx;
+                    strTip = commandsBox.Items[nIdx].ToString();
+                    toolTip2.SetToolTip(commandsBox, strTip);
+                }
+            }
         }
 
         // Creates labels for the entries (anim) box
         private void OnAnimBoxMouseMove(object sender, MouseEventArgs e)
         {
             string strTip = "";
+            if (!animBox.IndexFromPoint(e.Location).Equals(animBoxHoveredIndex))
+            {
+                //Get the item
+                int nIdx = animBox.IndexFromPoint(e.Location);
+                if ((nIdx >= 0) && (nIdx < animBox.Items.Count))
+                {
+                    animBoxHoveredIndex = nIdx;
+                    strTip = animBox.Items[nIdx].ToString();
 
-            //Get the item
-            int nIdx = animBox.IndexFromPoint(e.Location);
-            if ((nIdx >= 0) && (nIdx < animBox.Items.Count))
-                strTip = animBox.Items[nIdx].ToString();
-
-            toolTip3.SetToolTip(animBox, strTip);
+                    toolTip3.SetToolTip(animBox, strTip);
+                }
+            }
         }
 
         private void timeTextBox_TextChanged(object sender, EventArgs e)
